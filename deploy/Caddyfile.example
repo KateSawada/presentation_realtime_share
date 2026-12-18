@@ -1,0 +1,4 @@
+# 既存のCaddyfileに追記する。ホスト名は実際のサブドメインに変える。
+slides.example.com {
+	reverse_proxy 127.0.0.1:8765
+}

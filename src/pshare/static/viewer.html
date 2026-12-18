@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>スライド閲覧</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/viewer.js" defer></script>
+</head>
+<body class="viewer" data-session="{{session}}">
+<nav id="thumbs" aria-label="スライド一覧"></nav>
+<main id="stage">
+  <div id="frame" hidden>
+    <img id="slide" alt="" draggable="false">
+    <div id="links"></div>
+  </div>
+  <p id="notice" role="status" hidden></p>
+  <button id="latest" type="button" hidden>新しいスライドがあります</button>
+</main>
+<button id="prev" class="move" type="button" aria-keyshortcuts="ArrowLeft">戻る</button>
+<div id="info">
+  <span id="number" aria-live="polite"></span>
+  <button id="toggle" type="button" aria-expanded="false" aria-controls="thumbs">一覧</button>
+</div>
+<button id="next" class="move" type="button" aria-keyshortcuts="ArrowRight">進む</button>
+</body>
+</html>

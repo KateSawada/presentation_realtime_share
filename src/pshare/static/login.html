@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>スライド閲覧</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="login">
+<form method="post" action="/login">
+  <h1>スライド閲覧</h1>
+  <label for="password">パスワード</label>
+  <input id="password" name="password" type="text" required autofocus
+         autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+  <p class="error" role="alert">{{message}}</p>
+  <button type="submit">開く</button>
+</form>
+</body>
+</html>
