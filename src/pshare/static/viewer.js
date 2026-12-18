@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const session = document.body.dataset.session;
 const stage = $("stage"), frame = $("frame"), slide = $("slide"), thumbs = $("thumbs");
-const prev = $("prev"), next = $("next"), latest = $("latest"), notice = $("notice"), toggle = $("toggle");
+const prev = $("prev"), next = $("next"), latest = $("latest"), notice = $("notice"), toggle = $("toggle"), auto = $("auto");
 
 let revealed = 0;   // 公開済みの最終ページ
 let wanted = 0;     // 表示したいページ
@@ -88,9 +88,22 @@ function drawLinks() {
   $("links").replaceChildren(...items);
 }
 
+// ---- 自動ページ送り ----
+// 発表ごとに覚えておき、再読み込みしても選択を保つ
+const AUTO_OFF = `off:${session}`;
+auto.checked = sessionStorage.getItem("auto") !== AUTO_OFF;
+function setAuto(on) {
+  auto.checked = on;
+  sessionStorage.setItem("auto", on ? "on" : AUTO_OFF);
+  if (on && revealed && wanted !== revealed) show(revealed);
+}
+auto.onchange = () => setAuto(auto.checked);
+
 // ---- 移動 ----
+// 聴衆の操作による移動。実際にページが変わるときは、自動ページ送りを外す
 function go(n) {
   if (n < 1 || n > revealed || n === wanted) return;
+  setAuto(false);
   show(n);
 }
 
@@ -109,7 +122,7 @@ function updateControls() {
 
 prev.onclick = () => go(wanted - 1);
 next.onclick = () => go(wanted + 1);
-latest.onclick = () => go(revealed);
+latest.onclick = () => setAuto(true);   // 最新へ移動し、自動ページ送りも再開する
 
 document.addEventListener("keydown", (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
@@ -160,13 +173,13 @@ function say(text) { notice.textContent = text; notice.hidden = !text; }
 
 function onState(state) {
   if (!state.revealed) return;
-  const first = revealed === 0, following = wanted === revealed, grew = state.revealed > revealed;
+  const first = revealed === 0, grew = state.revealed > revealed;
   revealed = state.revealed;
   addThumbs();
   if (first) {
     const saved = Number(location.hash.slice(1));
-    show(Number.isInteger(saved) && saved >= 1 && saved <= revealed ? saved : revealed);
-  } else if (grew && following) {
+    show(!auto.checked && Number.isInteger(saved) && saved >= 1 && saved <= revealed ? saved : revealed);
+  } else if (auto.checked && wanted !== revealed) {
     show(revealed);
   } else {
     if (grew) latest.hidden = false;
