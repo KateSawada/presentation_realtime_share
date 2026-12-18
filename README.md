@@ -13,14 +13,16 @@ PowerPointの発表に同期して、現在のスライドの1つ前までを聴
 
 `uv` と `tmux` が必要。
 
-1. このフォルダをサーバーに置き、`./deploy/start.sh` を実行する。初回は `.env` にトークンが作られる。
-2. サブドメインのDNSを登録し、`deploy/Caddyfile.example` の内容をCaddyfileに追記して、Caddyを再読み込みする。
+1. サブドメインのDNSを登録する。
+2. このフォルダをサーバーに置き、`.env.example` を `.env` にコピーして、`PSHARE_TOKEN` と `PSHARE_DOMAIN` を書く。`.env` がなければ、次の手順でトークンだけが自動生成される。
+3. `./deploy/start.sh` を実行する。`.env` の内容に合わせたCaddyの設定が表示されるので、Caddyfileに貼り付けて、Caddyを再読み込みする。
 
 サーバーは `127.0.0.1:8765` で待ち受ける。設定は `.env` で変えられる（記入例は `.env.example`）。
 
 | 変数 | 既定値 | 内容 |
 |---|---|---|
 | `PSHARE_TOKEN` | 必須 | 発表者用トークン（16文字以上） |
+| `PSHARE_DOMAIN` | なし | 聴衆がアクセスするサブドメイン。Caddyの設定の表示に使う |
 | `PSHARE_HOST` / `PSHARE_PORT` | `127.0.0.1` / `8765` | 待ち受け先。ポートを変えたらCaddyfileも合わせる |
 | `PSHARE_DATA` | `data` | スライド画像と公開状態の保存先 |
 | `FORWARDED_ALLOW_IPS` | `127.0.0.1` | CaddyをDockerなどで動かす場合の、Caddy側のIPアドレス |

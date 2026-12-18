@@ -5,7 +5,7 @@ import pytest
 from helpers import make_pdf
 from starlette.testclient import TestClient
 
-from pshare.server import MAX_FAILURES, create_app
+from pshare.server import MAX_FAILURES, caddy_config, create_app
 
 TOKEN = "t" * 32
 ADMIN = {"Authorization": f"Bearer {TOKEN}"}
@@ -104,6 +104,13 @@ def test_bad_pdf_keeps_current_session(app, tmp_path):
     )
     assert r.status_code == 422
     assert client(app).get("/admin/session", headers=ADMIN).json()["session"] == info["session"]
+
+
+def test_caddy_config():
+    assert caddy_config({}) == "slides.example.com {\n\treverse_proxy 127.0.0.1:8765\n}"
+    env = {"PSHARE_DOMAIN": "s.test", "PSHARE_HOST": "0.0.0.0", "PSHARE_PORT": "9000"}
+    assert caddy_config(env) == "s.test {\n\treverse_proxy 127.0.0.1:9000\n}"
+    assert "[::1]:8765" in caddy_config({"PSHARE_HOST": "::1"})
 
 
 def test_admin_requires_token(app):

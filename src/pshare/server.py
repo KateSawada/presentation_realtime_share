@@ -9,10 +9,12 @@ import json
 import os
 import secrets
 import shutil
+import sys
 import tempfile
 import time
 import unicodedata
 from collections import deque
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -36,6 +38,8 @@ from .reveal import next_revealed
 
 STATIC = Path(__file__).parent / "static"
 COOKIE = "pshare"
+DEFAULT_HOST = "127.0.0.1"
+DEFAULT_PORT = "8765"
 PING_SECONDS = 15
 MAX_FAILURES = 60  # 1 IPあたり毎分。会場Wi-Fiでは全員が同じIPになるため緩くしている
 
@@ -349,7 +353,24 @@ def create_app(data: Path, token: str, secure_cookie: bool = True) -> Starlette:
     )
 
 
+def caddy_config(env: Mapping[str, str]) -> str:
+    """Caddyfileにそのまま貼り付けられる設定。"""
+    domain = env.get("PSHARE_DOMAIN") or "slides.example.com"
+    host = env.get("PSHARE_HOST") or DEFAULT_HOST
+    if host in ("0.0.0.0", "::"):  # 全アドレスで待ち受ける指定は、転送先には使えない
+        host = DEFAULT_HOST
+    if ":" in host:
+        host = f"[{host}]"
+    return f"{domain} {{\n\treverse_proxy {host}:{env.get('PSHARE_PORT') or DEFAULT_PORT}\n}}"
+
+
 def main() -> None:
+    if sys.argv[1:] == ["caddy"]:
+        print(caddy_config(os.environ))
+        return
+    if sys.argv[1:]:
+        raise SystemExit("使い方: pshare-server [caddy]")
+
     import uvicorn
 
     token = os.environ.get("PSHARE_TOKEN", "")
@@ -362,8 +383,8 @@ def main() -> None:
     )
     uvicorn.run(
         app,
-        host=os.environ.get("PSHARE_HOST", "127.0.0.1"),
-        port=int(os.environ.get("PSHARE_PORT", "8765")),
+        host=os.environ.get("PSHARE_HOST") or DEFAULT_HOST,
+        port=int(os.environ.get("PSHARE_PORT") or DEFAULT_PORT),
         timeout_graceful_shutdown=2,  # SSE接続が残っていても終了できるように
     )
 
