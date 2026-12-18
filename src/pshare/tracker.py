@@ -26,6 +26,9 @@ class Tracker:
         if show.done:
             self._slide = None
             return self._after_last()
+        if show.slide is None and self._slide == self.last_slide:
+            # 最終スライドの次に番号が取れなくなったら、done でなくても終了画面とみなす
+            return self._after_last()
         if show.slide not in self.pages:
             return None
         self._slide = show.slide

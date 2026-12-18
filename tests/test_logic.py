@@ -2,7 +2,7 @@ import pytest
 from helpers import make_pdf
 
 from pshare import deck
-from pshare.powerpoint import Presentation, Show
+from pshare.powerpoint import Presentation, PowerPointError, Show, _parse_show
 from pshare.reveal import next_revealed, page_map
 from pshare.tracker import Tracker
 
@@ -58,3 +58,22 @@ def test_links(tmp_path):
     assert links[1] == [{"rect": [0.1, 0.4, 0.4, 0.1], "url": "https://example.com/a"}]
     assert links[2] == [{"rect": [0.0, 0.9, 0.1, 0.1], "page": 5}]  # javascript: は捨てる
     assert links[0] == links[3] == links[4] == []
+
+
+def test_parse_show():
+    assert _parse_show("running\t3\ta.pptx") == Show("a.pptx", 3, False)
+    # 終了画面では番号が取れない（実機で確認した応答）
+    assert _parse_show("done\tmissing value\ta.pptx") == Show("a.pptx", None, True)
+    assert _parse_show("running\tmissing value\ta.pptx") == Show("a.pptx", None, False)
+    with pytest.raises(PowerPointError):
+        _parse_show("unexpected")
+
+
+def test_tracker_end_screen_without_done_state():
+    t = Tracker(Presentation("a.pptx", [False] * 3), 3)
+    blank = Show("a.pptx", None, False)
+    assert t.observe(running(2)) == 2
+    assert t.observe(blank) is None  # 途中で番号が取れなくても公開しない
+    assert t.observe(running(3)) == 3
+    assert t.observe(blank) == 4
+    assert t.observe(None) == 4

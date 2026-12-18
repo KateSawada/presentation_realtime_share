@@ -12,7 +12,10 @@ class PowerPointError(RuntimeError):
 
 @dataclass(frozen=True)
 class Show:
-    """スライドショーの現在の状態。done は最後のスライドの後の終了画面。"""
+    """スライドショーの現在の状態。
+
+    done は最後のスライドの後の終了画面。slide は番号を取得できないとき None。
+    """
 
     presentation: str
     slide: int | None
@@ -93,8 +96,17 @@ def current_show(timeout: float = 5) -> Show | None:
     out = _run(_SHOW, timeout)
     if out is None:
         return None
-    state, index, name = out.split("\t", 2)
-    return Show(name, int(index) or None, state == "done")
+    return _parse_show(out)
+
+
+def _parse_show(out: str) -> Show:
+    try:
+        state, index, name = out.split("\t", 2)
+    except ValueError:
+        raise PowerPointError(f"PowerPointの応答を解釈できません: {out!r}") from None
+    # 終了画面ではスライドがなく、番号が "missing value" になる
+    slide = int(index) if index.isdecimal() else 0
+    return Show(name, slide or None, state == "done")
 
 
 def open_presentation(timeout: float = 60) -> Presentation | None:
